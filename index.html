@@ -121,6 +121,13 @@ details{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:600;min-height:32px}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:9;max-width:calc(100vw - 32px)}
+.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;
+ background:radial-gradient(600px 400px at 85% 10%,rgba(225,29,116,.35),transparent 70%),radial-gradient(500px 400px at 10% 90%,rgba(6,182,212,.3),transparent 70%),var(--dark)}
+.gcard{background:var(--card);border-radius:20px;width:min(420px,100%);box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.gcard .dots{display:flex;gap:4px;margin-bottom:14px}.gcard .dots i{width:12px;height:12px;border-radius:50%;background:#06b6d4}
+.gcard .dots i:nth-child(2){background:#e11d74}.gcard .dots i:nth-child(3){background:#fbbf24}
+.gcard .row button{flex:1}
+body.locked{overflow:hidden}
 .toast.on{transform:translate(-50%,0)}
 .toast i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mag);margin-right:8px;vertical-align:middle}
 [hidden]{display:none!important}
@@ -315,16 +322,17 @@ dialog::backdrop{background:rgba(22,19,28,.6)}
 </section>
 <input type="file" id="impFile" accept=".json,application/json" hidden>
 
-<dialog id="dlgLogin" aria-labelledby="lgT">
-  <form class="dlgin" id="loginForm" novalidate>
-    <h2 id="lgT">Iniciar sesión</h2>
-    <p class="sub">Con sesión, las cotizaciones y pedidos se guardan en la nube y los ves igual en todos tus equipos.</p>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="lgT">
+  <form class="dlgin gcard" id="loginForm" novalidate>
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2 id="lgT">Cotizador Qué Letrero</h2>
+    <p class="sub" id="lgSub">Uso interno. Entra con tu correo y contraseña.</p>
     <div class="f"><label for="lgMail">Correo</label><input id="lgMail" type="email" autocomplete="username" required></div>
     <div class="f"><label for="lgPass">Contraseña</label><input id="lgPass" type="password" autocomplete="current-password" required></div>
     <div class="err" id="lgErr" hidden></div>
-    <div class="row"><button type="button" class="ghost" id="lgCancel">Cancelar</button><button type="submit" class="ghost strong" id="lgOk" style="background:var(--mag);border-color:var(--mag);color:#fff">Entrar</button></div>
+    <div class="row"><button type="submit" class="ghost strong" id="lgOk" style="background:var(--mag);border-color:var(--mag);color:#fff">Entrar</button></div>
   </form>
-</dialog>
+</div>
 
 <dialog id="dlg" aria-labelledby="dlgT">
   <form class="dlgin" id="dlgForm" novalidate>
@@ -534,6 +542,8 @@ function contar(){$('nCot').textContent=cots.length;$('nPed').textContent=peds.l
 /* Nube (Supabase): solo con sesión iniciada. Sin sesión, todo queda en este navegador. */
 const SB_URL='https://tgrprnrofbnpdiapzosm.supabase.co', SB_KEY='sb_publishable_sHply3fii3tgxPaBtmyLew_yi5CznCi';
 let sb=null, usuario=null;
+// En la versión web (GitHub Pages) siempre se exige iniciar sesión
+const EXIGIR=/github\.io$/i.test(location.hostname);
 const nube=()=>!!(sb&&usuario);
 async function nubeGuardar(tabla,rec){
   if(!nube())return;
@@ -552,8 +562,13 @@ function guardarPedRec(rec){guardarLocal();nubeGuardar('pedidos',rec)}
 function pintarSesion(){
   $('modo').classList.toggle('on',nube());
   $('modo').querySelector('b').textContent=nube()?`Nube · ${usuario.email}`:'Solo este navegador';
-  $('authBtn').textContent=nube()?'Cerrar sesión':'Iniciar sesión';
-  $('authBtn').hidden=!sb;
+  $('authBtn').textContent='Cerrar sesión';
+  $('authBtn').hidden=!nube();
+  const bloquear=!nube()&&(!!sb||EXIGIR);
+  $('gate').hidden=!bloquear; document.body.classList.toggle('locked',bloquear);
+  if(bloquear){$('lgOk').disabled=!sb;
+    if(!sb){$('lgErr').textContent='No se pudo conectar con el servidor. Revisa tu internet y recarga la página.';$('lgErr').hidden=false}
+    setTimeout(()=>$('lgMail').focus(),50)}
   document.querySelectorAll('[data-act=subir]').forEach(b=>b.hidden=!nube());
 }
 async function iniciarNube(){
@@ -566,10 +581,12 @@ async function iniciarNube(){
   pintarSesion(); if(nube())nubeCargar();
 }
 $('authBtn').addEventListener('click',async()=>{
-  if(nube()){await sb.auth.signOut();usuario=null;pintarSesion();toast('Sesión cerrada. Lo que ves queda en este navegador.');return}
-  $('lgErr').hidden=true;abrir($('dlgLogin'));setTimeout(()=>$('lgMail').focus(),50);
+  if(!nube())return;
+  await sb.auth.signOut();usuario=null;
+  // No dejar datos de clientes en este equipo al salir
+  cots=[];peds=[];guardarLocal();limpiar();location.hash='cotizar';
+  $('lgErr').hidden=true;pintarSesion();
 });
-$('lgCancel').addEventListener('click',()=>cerrar($('dlgLogin')));
 $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const mail=$('lgMail').value.trim(),pass=$('lgPass').value;
@@ -578,7 +595,7 @@ $('loginForm').addEventListener('submit',async e=>{
   try{
     const {data,error}=await sb.auth.signInWithPassword({email:mail,password:pass});
     if(error)throw error;
-    usuario=data.user;$('lgPass').value='';cerrar($('dlgLogin'));pintarSesion();toast('Sesión iniciada');nubeCargar();
+    usuario=data.user;$('lgPass').value='';$('lgErr').hidden=true;pintarSesion();toast('Sesión iniciada');nubeCargar();
   }catch(err){
     const m=String(err&&err.message||'');
     $('lgErr').textContent=/fetch|network|Failed/i.test(m)?'No hay conexión con la nube desde aquí. Usa la versión web (GitHub Pages).':/Invalid login/i.test(m)?'Correo o contraseña incorrectos.':m||'No se pudo iniciar sesión.';
