@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cotizador de playeras, gorras y termos</title>
+<meta name="claude:search" content="Cotizador para taller de estampado: arma pedidos de playeras (serigrafía o DTF), gorras y termos grabados, con vista previa del producto, precio por pieza escalonado y totales en vivo. Agrega varias partidas, IVA opcional y descarga la cotización en PDF. Estilo de tintas de serigrafía: negro con magenta, cian y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: taller con energía, pero claro y confiable; los números mandan.
+   IDEA: una mesa de serigrafía — tintas CMYK, marcas de registro, la prenda en el pulpo.
+   PICTURE: vista previa viva del producto (playera, gorra o termo) junto al precio grande.
+   COLOUR and TYPE: tinta #16131c, magenta #e11d74, cian #06b6d4, amarillo #fbbf24; Archivo ancho + Inter.
+   LAYOUT: banda oscura arriba; configurador | hoja de cotización; una columna bajo 960px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8f5,#110f15);--card:light-dark(#ffffff,#1b1821);--ink:light-dark(#16131c,#f3eff6);
+--mut:light-dark(#6a6472,#a59fae);--line:light-dark(#ebe5df,#2c2833);--soft:light-dark(#f4efea,#221e29);
+--mag:#e11d74;--mag-ink:#fff;--mag-soft:light-dark(#fde7f1,#3a1428);--cy:#06b6d4;--ye:#fbbf24;
+--dark:#16131c;--warn:light-dark(#b42318,#ff8a7a);--ok:light-dark(#0f7b4f,#4ade80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.hd{background:var(--dark);color:#f6f2f8;padding:30px max(5vw,16px) 34px;position:relative;overflow:hidden}
+.hd::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:linear-gradient(90deg,var(--cy) 0 33.3%,var(--mag) 0 66.6%,var(--ye) 0)}
+.hdin{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between;position:relative;z-index:1}
+.reg{display:flex;gap:6px;margin-bottom:14px}.reg i{width:14px;height:14px;border-radius:50%;mix-blend-mode:screen}
+.reg i:nth-child(1){background:var(--cy)}.reg i:nth-child(2){background:var(--mag);margin-left:-10px}.reg i:nth-child(3){background:var(--ye);margin-left:-10px}
+h1{font-family:Archivo,Inter,sans-serif;font-stretch:118%;font-weight:850;font-size:clamp(34px,5.4vw,56px);line-height:1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--ye)}
+.hd p{margin:10px 0 0;color:#bdb5c6;max-width:52ch}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.22;mix-blend-mode:screen;pointer-events:none}
+.biz{width:min(340px,100%)}
+.biz label{color:#d9d1e0}
+.biz input{background:#221e29;border-color:#3a3442;color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:28px;max-width:1320px;margin:0 auto;padding:28px max(4vw,16px) 56px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.6vw,30px);box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(22,19,28,.35)}
+h2{font-family:Archivo,Inter,sans-serif;font-stretch:110%;font-size:22px;margin:0 0 18px;font-weight:800;display:flex;align-items:center;gap:10px}
+h2 b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mag);color:#fff;font-size:15px}
+h3{font-size:14px;margin:24px 0 10px;font-weight:600;color:var(--mut)}
+label,.lbl{font-size:14px;font-weight:600;display:block;margin-bottom:8px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px;width:100%;transition:border-color .15s}
+input:hover{border-color:color-mix(in srgb,var(--mag) 35%,var(--line))}
+input:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--mag) 55%,transparent);outline-offset:2px;border-color:var(--mag)}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;transition:background .18s,color .18s,border-color .18s,transform .12s,box-shadow .18s}
+button:active{transform:scale(.97)}
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.prods button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;min-height:96px}
+.prods svg{width:44px;height:44px}
+.prods button:hover{border-color:var(--mag)}
+.prods button[aria-selected=true]{border-color:var(--mag);background:var(--mag-soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--mag) 18%,transparent)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;font-size:15px;border-radius:999px;font-weight:500}
+.seg button:hover{border-color:var(--ink)}
+.seg button[aria-pressed=true]{border-color:var(--dark);background:var(--dark);color:#fff;font-weight:600}
+.seg.dots button{width:46px;padding:0;font-weight:700}
+.f{margin-bottom:18px}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+.err{font-size:13px;color:var(--warn);margin-top:8px;font-weight:600}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;max-width:260px;background:var(--card)}
+.step input{border:0;text-align:center;border-radius:0;font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.step button{border:0;background:var(--soft);color:var(--ink);width:52px;font-size:22px;border-radius:0;min-height:48px}
+.step button:hover{background:var(--mag);color:#fff}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.quick button{min-height:34px;padding:4px 12px;border:1px dashed var(--line);background:transparent;color:var(--mut);font-size:13px;border-radius:999px}
+.quick button:hover{border-color:var(--mag);color:var(--mag)}
+.stage{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:20px;align-items:center;margin-top:6px;background:var(--dark);color:#f6f2f8;border-radius:18px;padding:18px 20px;position:relative;overflow:hidden}
+.stage .fig{aspect-ratio:1;background:radial-gradient(circle at 50% 45%,#2a2433,#16131c 70%);border-radius:14px;display:grid;place-items:center}
+.stage .fig svg{width:88%;height:88%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.stage .fig svg.pop{transform:scale(1.05) rotate(-2deg)}
+.price small{display:block;color:#bdb5c6;font-size:13px}
+.price b{display:block;font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-size:clamp(38px,5.4vw,56px);line-height:1;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.price .tot{font-size:16px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#2a2433;color:#e9e3ee;white-space:nowrap}
+.chip.m{background:var(--mag);color:#fff}.chip.y{background:var(--ye);color:#16131c}
+.bd{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}
+.bd td{padding:7px 0;border-bottom:1px solid var(--line)}
+.bd td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bd tr.gan td{color:var(--ok);font-weight:600}
+.bd tr.tot td{font-weight:800;border-bottom:0;font-size:16px}
+.primary{width:100%;margin-top:16px;border:0;background:var(--mag);color:var(--mag-ink);font-weight:700;font-size:16px;min-height:54px;box-shadow:0 10px 24px -12px var(--mag);display:flex;align-items:center;justify-content:center;gap:10px}
+.primary:hover{filter:brightness(1.07);box-shadow:0 14px 28px -12px var(--mag)}
+.primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.primary svg{width:20px;height:20px}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);padding:8px 16px}
+.ghost:hover{border-color:var(--ink)}
+.tiers{border-collapse:collapse;font-size:13px;width:100%}
+.tiers th{text-align:left;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tiers td{padding:6px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;border-bottom:1px solid var(--line)}
+.tiers th+th,.tiers td+td{text-align:right}
+.tiers tr.on td{background:var(--mag-soft);font-weight:700}
+.tiers tr.on td:first-child{box-shadow:inset 3px 0 var(--mag)}
+.sheet{position:sticky;top:16px;align-self:start}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.items{width:100%;border-collapse:collapse;font-size:15px}
+.items th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;padding:8px 6px;border-bottom:2px solid var(--ink)}
+.items td{padding:12px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.items tr.new td{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:var(--mag-soft)}to{background:transparent}}
+.items .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.items td small{display:block;color:var(--mut);font-size:13px}
+.rm{border:0;background:transparent;color:var(--mut);min-height:36px;min-width:36px;padding:0;border-radius:50%;font-size:18px;line-height:1}
+.rm:hover{background:var(--soft);color:var(--warn)}
+.empty{padding:30px 16px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:14px;display:grid;gap:8px;justify-items:center}
+.empty svg{width:42px;height:42px;opacity:.6}
+.totals{margin-top:16px;margin-left:auto;width:min(380px,100%)}
+.totals div{display:flex;justify-content:space-between;padding:6px 0;font-variant-numeric:tabular-nums}
+.totals .g{border-top:2px solid var(--ink);margin-top:6px;padding-top:12px;font-family:Archivo,Inter,sans-serif;font-stretch:110%;font-size:26px;font-weight:850}
+.totals .s{color:var(--mut);font-size:14px}
+.totals .a{background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:6px;font-weight:700;color:var(--ink);font-size:15px}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:600;cursor:pointer;margin:10px 0 0}
+.switch{appearance:none;-webkit-appearance:none;width:46px;height:28px;min-height:0;padding:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;border:0;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.switch:checked{background:var(--mag)}.switch:checked::after{transform:translateX(18px)}
+.notes{margin-top:18px;border-radius:14px;padding:14px 16px;font-size:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ye) 22%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--ye) 45%,var(--line))}
+.notes p{margin:4px 0}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:9;max-width:calc(100vw - 32px)}
+.toast.on{transform:translate(-50%,0)}
+.toast i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mag);margin-right:8px;vertical-align:middle}
+.cfg [hidden]{display:none!important}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}.sheet{position:static}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.stage .fig{max-width:220px;width:100%;margin:0 auto}.items th:nth-child(3),.items td:nth-child(3){display:none}.prods button{min-height:84px}}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hd">
+  <span class="blob" style="width:260px;height:260px;background:var(--cy);right:22%;top:-120px"></span>
+  <span class="blob" style="width:200px;height:200px;background:var(--mag);right:8%;top:-40px"></span>
+  <span class="blob" style="width:160px;height:160px;background:var(--ye);right:-30px;top:40px"></span>
+  <div class="hdin">
+    <div>
+      <div class="reg" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1>Cotiza en <em>segundos</em></h1>
+      <p>Playeras, gorras y termos personalizados. Elige, ajusta piezas y descarga tu cotización en PDF.</p>
+    </div>
+    <div class="biz">
+      <label for="bizName">Nombre de tu negocio (sale en el PDF)</label>
+      <input id="bizName" placeholder="Ej. Estampados del Centro">
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="panel cfg" aria-labelledby="cfgT">
+  <h2 id="cfgT"><b>1</b>Configura el producto</h2>
+  <div class="prods" role="tablist" aria-label="Producto">
+    <button role="tab" data-p="playera" aria-selected="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 8l5-2q3 3 6 0l5 2 10 9-5 6-3-2v21H14V21l-3 2-5-6z" fill="var(--cy)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>Playeras</button>
+    <button role="tab" data-p="gorra" aria-selected="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30q0-18 16-18t16 18z" fill="var(--mag)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M30 30q12 0 15 4-8 3-20 0" fill="var(--mag)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="11" r="2" fill="var(--ink)"/></svg>Gorras</button>
+    <button role="tab" data-p="termo" aria-selected="false"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="6" rx="2" fill="var(--ink)"/><path d="M14 12h20l-2 30H16z" fill="var(--ye)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M19 22h10M19 27h10" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/></svg>Termos</button>
+  </div>
+
+  <div id="pPlayera">
+    <div class="f"><span class="lbl">Tipo de manga</span><div class="seg" data-k="manga"><button data-v="corta">Manga corta</button><button data-v="larga">Manga larga</button></div></div>
+    <div class="f"><span class="lbl">Color de la prenda</span><div class="seg" data-k="prenda"><button data-v="blanca">Blanca</button><button data-v="color">De color / oscura</button></div></div>
+    <div class="f"><span class="lbl">Tipo de impresión</span><div class="seg" data-k="imp"><button data-v="serigrafia">Serigrafía</button><button data-v="dtf">DTF a todo color</button></div></div>
+    <div class="f" id="fColores"><span class="lbl">Número de colores (tintas, incluye blanco)</span><div class="seg dots" data-k="colores"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div>
+      <div class="hint">Incluye marco y positivo por color. La impresión baja de precio cada 20 piezas.</div></div>
+  </div>
+
+  <div id="pGorra" hidden>
+    <div class="f"><span class="lbl">Calidad</span><div class="seg" data-k="calidad"><button data-v="campana">Campaña · sublimada</button><button data-v="economica">Económica acrílico</button><button data-v="intermedia">Intermedia</button><button data-v="premium">Premium</button></div>
+      <div class="hint" id="gHint"></div></div>
+    <div class="f" id="fMalla"><span class="lbl">Malla</span><div class="seg" data-k="malla"><button data-v="con">Con malla</button><button data-v="sin">Sin malla</button></div></div>
+  </div>
+
+  <div id="pTermo" hidden>
+    <div class="f"><span class="lbl">Capacidad</span><div class="seg" data-k="oz"><button data-v="20">20 oz</button><button data-v="30">30 oz</button></div></div>
+    <div class="f"><span class="lbl">Grabados por termo</span><div class="seg dots" data-k="grabados"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+      <div class="hint">Grabado láser. Incluye 1 termo de prueba en el costo.</div></div>
+  </div>
+
+  <div class="f">
+    <label for="qty">Cantidad de piezas</label>
+    <div class="step"><button type="button" id="qMinus" aria-label="Restar una pieza">−</button><input id="qty" type="number" inputmode="numeric" min="1" step="1"><button type="button" id="qPlus" aria-label="Sumar una pieza">+</button></div>
+    <div class="quick" id="quick"></div>
+    <div id="qErr" class="err" hidden></div>
+  </div>
+
+  <div class="stage" aria-live="polite">
+    <div class="fig" id="fig"></div>
+    <div class="price">
+      <small>Precio por pieza</small>
+      <b id="lvUnit">$0.00</b>
+      <span class="tot" id="lvTotal"></span>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+  <table class="bd" id="bd"></table>
+  <button class="primary" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar a la cotización</button>
+  <h3>Precio por escalón con esta configuración</h3>
+  <div id="tiers"></div>
+
+  <details>
+    <summary>Ajustes</summary>
+    <div style="margin-top:12px;max-width:220px"><label for="vig">Vigencia de la cotización (días)</label><input id="vig" type="number" min="1" step="1" value="15"></div>
+    <label class="check"><input type="checkbox" class="switch" id="setupXColor" checked> Cobrar marco + positivo por cada color</label>
+    <div class="hint">Desactívalo si cobras un solo marco y positivo sin importar los colores.</div>
+  </details>
+</section>
+
+<section class="panel sheet" aria-labelledby="qT">
+  <h2 id="qT"><b>2</b>Tu cotización</h2>
+  <div class="grid2">
+    <div class="f"><label for="cName">Cliente</label><input id="cName" autocomplete="off"></div>
+    <div class="f"><label for="cCo">Empresa</label><input id="cCo" autocomplete="off"></div>
+    <div class="f"><label for="cTel">Teléfono / correo</label><input id="cTel" autocomplete="off"></div>
+    <div class="f"><label for="folio">Folio</label><input id="folio"></div>
+  </div>
+
+  <div id="itemsWrap"></div>
+
+  <label class="check"><input type="checkbox" class="switch" id="iva"> Requiere factura (+16% IVA)</label>
+
+  <div class="totals" id="totals"></div>
+
+  <div class="notes">
+    <p><b>Se requiere el 70% de anticipo</b> para iniciar el pedido.</p>
+    <p>Las fechas de entrega se negocian al momento del pago.</p>
+  </div>
+
+  <button class="primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Descargar PDF</button>
+  <div class="row"><button class="ghost" id="clear">Nueva cotización</button></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"><i></i><span id="msg"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+{
+const P = {
+  playera:{manga:{corta:53,larga:89},marco:120,positivo:50,dtf:25,min:12,
+    // Serigrafía por color por pieza: baja cada 20 piezas (12–31, 32–51, …) hasta el tope
+    seri:{blanca:{base:16,paso:1.6,tope:8},color:{base:30,paso:3,tope:15},desde:12}},
+  gorra:{campana:{base:14,imp:1,n:'Campaña (sublimada)'},economica:{base:30,imp:4,n:'Económica acrílico'},intermedia:{base:50,imp:4,n:'Intermedia'},premium:{base:65,imp:4,n:'Premium'},min:12},
+  termo:{oz:{20:75,30:85},grabado:35,merma:1,min:10}
+};
+// Escalones de 20 piezas desde el mínimo de cada producto (5 bajadas)
+const ESC={cada:20,n:5};
+// Ganancia sobre el costo: inicio y bajada por escalón (%). fijo: precio público por pieza.
+const GAN={seri:{base:45,paso:3},dtf:{base:55,paso:3},gorra:{base:70,paso:4},termo:{base:40,paso:3},
+  campana:{fijo:true,base:65,paso:4}, economica:{fijo:true,base:75,paso:3.44}};
+
+const $ = id => document.getElementById(id);
+const mx = n => new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n||0);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = x => Math.round(x*100)/100;
+const store = {get(k,d){try{const v=localStorage.getItem('cot.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cot.'+k,JSON.stringify(v))}catch(e){}}};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ymd = d => d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+const fecha = d => d.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+const newFolio = () => 'COT-'+ymd(new Date())+'-'+String(Math.floor(Math.random()*900)+100);
+
+let prod = 'playera';
+let sel = {manga:'corta',prenda:'blanca',imp:'serigrafia',colores:'1',calidad:'economica',malla:'con',oz:'20',grabados:'1'};
+let qty = {playera:12,gorra:12,termo:10};
+let items = store.get('items',[]);
+let st = store.get('settings',{vig:15,setupXColor:true,iva:false,biz:'',folio:newFolio()});
+$('vig').value=st.vig||15; $('setupXColor').checked=st.setupXColor!==false; $('iva').checked=!!st.iva; $('bizName').value=st.biz||''; $('folio').value=st.folio||newFolio();
+
+let tt; function toast(t){$('msg').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)}
+
+function escalon(q,desde){return Math.min(ESC.n,Math.max(0,Math.floor((q-desde)/ESC.cada)))}
+function seriPrecio(prenda,q){const t=P.playera.seri[prenda];return Math.max(t.tope,r2(t.base-t.paso*escalon(q,P.playera.seri.desde)))}
+function regla(){return prod==='playera'?(sel.imp==='serigrafia'?'seri':'dtf'):prod==='gorra'?(GAN[sel.calidad]?sel.calidad:'gorra'):'termo'}
+function ganancia(q){const g=GAN[regla()],t=escalon(q,P[prod].min);return g.fijo?{precio:r2(g.base-g.paso*t)}:{m:g.base-g.paso*t}}
+function totalBruto(q){const c=costo(q),g=ganancia(q);return r2(g.precio!=null?g.precio*q:c.cost*(1+g.m/100))}
+function rango(i){const d=P[prod].min,a=d+i*ESC.cada;return i<ESC.n?`${a}–${a+ESC.cada-1}`:`${a} o más`}
+
+function costo(q){
+  let rows=[], desc='', detail='';
+  if(prod==='playera'){
+    const base=P.playera.manga[sel.manga];
+    rows.push([`Playera manga ${sel.manga} ${sel.prenda==='blanca'?'blanca':'de color'} × ${q}`, base*q]);
+    if(sel.imp==='serigrafia'){
+      const c=+sel.colores, nSet=$('setupXColor').checked?c:1, pc=seriPrecio(sel.prenda,q);
+      rows.push([`Marco $120 × ${nSet}`, P.playera.marco*nSet]);
+      rows.push([`Positivo $50 × ${nSet}`, P.playera.positivo*nSet]);
+      rows.push([`Impresión ${c} color${c>1?'es':''} × ${mx(pc)} × ${q} pzas`, r2(c*pc*q)]);
+      detail=`Serigrafía a ${c} color${c>1?'es':''}`;
+    } else { rows.push([`Impresión DTF $25 × ${q}`, P.playera.dtf*q]); detail='Impresión DTF a todo color'; }
+    desc=`Playera manga ${sel.manga} ${sel.prenda==='blanca'?'blanca':'de color'}`;
+  } else if(prod==='gorra'){
+    const g=P.gorra[sel.calidad];
+    rows.push([`Gorra ${g.n} $${g.base} × ${q}`, g.base*q]);
+    rows.push([`${sel.calidad==='campana'?'Sublimación':'Impresión DTF'} $${g.imp} × ${q}`, g.imp*q]);
+    desc=`Gorra ${g.n}`+(sel.calidad==='campana'?'':` ${sel.malla} malla`);
+    detail=sel.calidad==='campana'?'Impresión sublimada':'Impresión DTF';
+  } else {
+    const p=P.termo.oz[sel.oz], gr=+sel.grabados;
+    rows.push([`Termo ${sel.oz} oz $${p} × ${q}`, p*q]);
+    rows.push([`Grabado $35 × ${gr} × ${q}`, P.termo.grabado*gr*q]);
+    rows.push([`Merma para pruebas: 1 termo sin grabado`, p*P.termo.merma]);
+    desc=`Termo ${sel.oz} oz`; detail=`${gr} grabado${gr>1?'s':''} láser`;
+  }
+  return {rows,cost:r2(rows.reduce((a,r)=>a+r[1],0)),desc,detail};
+}
+function calc(){
+  const q = Math.max(0, Math.floor(+$('qty').value||0)), c=costo(q), g=ganancia(q), min=P[prod].min;
+  // El total nunca baja al pedir más piezas: se recorta la ganancia, el costo no se toca
+  let total=totalBruto(q), tope=0;
+  for(let i=escalon(q,min)+1;i<=ESC.n;i++){const n=min+i*ESC.cada,t=totalBruto(n);if(n>q&&t<total){total=t;tope=n}}
+  total=r2(Math.max(total,c.cost));
+  return {...c,q,min,total,unit:q?total/q:0,ok:q>=min,g,tope,esc:escalon(q,min)};
+}
+
+/* ---------- Vista previa del producto ---------- */
+const INKS=['#e11d74','#06b6d4','#fbbf24','#16131c','#22c55e','#f97316'];
+function figura(){
+  if(prod==='playera'){
+    const shirt=sel.prenda==='blanca'?'#ffffff':'#2b3a67', edge=sel.prenda==='blanca'?'#d8d0c8':'#1b2647';
+    const body=sel.manga==='corta'
+      ?'M66 34 L86 26 Q100 38 114 26 L134 34 L168 62 L152 84 L138 74 L138 176 L62 176 L62 74 L48 84 L32 62 Z'
+      :'M66 34 L86 26 Q100 38 114 26 L134 34 L160 66 L178 150 L158 156 L140 92 L138 176 L62 176 L60 92 L42 156 L22 150 L40 66 Z';
+    let art='';
+    if(sel.imp==='serigrafia'){
+      const n=+sel.colores, inks=INKS.map(c=>sel.prenda==='blanca'||c!=='#16131c'?c:'#ffffff');
+      for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2,r=n>1?11:0;art+=`<circle cx="${100+Math.cos(a)*r}" cy="${98+Math.sin(a)*r}" r="${n>1?13:17}" fill="${inks[i]}" opacity=".92" style="mix-blend-mode:${sel.prenda==='blanca'?'multiply':'screen'}"/>`}
+    } else {
+      art=`<defs><linearGradient id="dtfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#e11d74"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><rect x="78" y="76" width="44" height="44" rx="8" fill="url(#dtfg)"/><path d="M84 112l10-12 8 8 6-6 8 10z" fill="#fff" opacity=".85"/>`;
+    }
+    return `<svg viewBox="0 0 200 200" aria-label="Vista previa de la playera"><ellipse cx="100" cy="186" rx="56" ry="6" fill="#000" opacity=".35"/><path d="${body}" fill="${shirt}" stroke="${edge}" stroke-width="2.5" stroke-linejoin="round"/><path d="M86 26 Q100 38 114 26" fill="none" stroke="${edge}" stroke-width="3"/>${art}</svg>`;
+  }
+  if(prod==='gorra'){
+    const col={campana:'#f4f1ec',economica:'#e11d74',intermedia:'#2b3a67',premium:'#1a171f'}[sel.calidad];
+    const edge=sel.calidad==='campana'?'#cfc6bc':'#0d0b10', mesh=sel.calidad!=='campana'&&sel.malla==='con';
+    const logo=sel.calidad==='campana'
+      ?'<rect x="72" y="88" width="40" height="18" rx="4" fill="#e11d74"/><rect x="78" y="94" width="28" height="6" rx="3" fill="#fff"/>'
+      :'<rect x="70" y="86" width="42" height="22" rx="5" fill="url(#lg)"/>';
+    return `<svg viewBox="0 0 200 200" aria-label="Vista previa de la gorra"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset="1" stop-color="#fbbf24"/></linearGradient><pattern id="mh" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.8" fill="#000" opacity=".45"/></pattern><clipPath id="back"><rect x="118" y="0" width="80" height="200"/></clipPath></defs>
+      <ellipse cx="104" cy="160" rx="74" ry="7" fill="#000" opacity=".35"/>
+      <path d="M36 136 Q34 60 100 56 Q162 58 164 136 Z" fill="${col}" stroke="${edge}" stroke-width="2.5" stroke-linejoin="round"/>
+      ${mesh?`<path d="M36 136 Q34 60 100 56 Q162 58 164 136 Z" fill="url(#mh)" clip-path="url(#back)"/><path d="M36 136 Q34 60 100 56 Q162 58 164 136 Z" fill="#fff" opacity=".12" clip-path="url(#back)"/>`:''}
+      <path d="M100 56 Q92 96 96 136 M100 56 Q130 80 134 136" fill="none" stroke="${edge}" stroke-width="1.5" opacity=".5"/>
+      <path d="M30 134 Q20 146 40 152 Q96 160 120 140 Q80 128 30 134 Z" fill="${col}" stroke="${edge}" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="100" cy="56" r="4" fill="${edge}"/>${logo}</svg>`;
+  }
+  const h=sel.oz==='30'?134:110, top=176-h, gr=+sel.grabados;
+  let marks='';for(let i=0;i<gr;i++){const y=top+28+i*(Math.min(26,(h-44)/gr));marks+=`<rect x="80" y="${y}" width="40" height="${Math.min(16,(h-50)/gr)}" rx="3" fill="#fff" opacity=".55"/>`}
+  return `<svg viewBox="0 0 200 200" aria-label="Vista previa del termo"><defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#8f8a99"/><stop offset=".35" stop-color="#e9e6ee"/><stop offset=".6" stop-color="#b6b0bf"/><stop offset="1" stop-color="#6d6878"/></linearGradient></defs>
+    <ellipse cx="100" cy="182" rx="40" ry="6" fill="#000" opacity=".35"/>
+    <rect x="70" y="${top-16}" width="60" height="18" rx="5" fill="#16131c" stroke="#3a3442"/><rect x="104" y="${top-24}" width="18" height="10" rx="3" fill="#e11d74"/>
+    <path d="M68 ${top} H132 L126 176 Q100 182 74 176 Z" fill="url(#st)" stroke="#5a5566" stroke-width="2"/>${marks}
+    <text x="100" y="${top+h-14}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="13" fill="#16131c" opacity=".55">${sel.oz} oz</text></svg>`;
+}
+
+/* ---------- Render ---------- */
+let shown=0, raf=0, tw=0;
+function tween(to){
+  cancelAnimationFrame(raf); clearTimeout(tw);
+  // Respaldo: el valor final siempre queda aunque el navegador pause la animación
+  tw=setTimeout(()=>{cancelAnimationFrame(raf);shown=to;$('lvUnit').textContent=mx(to)},420);
+  if(reduced){$('lvUnit').textContent=mx(to);shown=to;return}
+  const from=shown,t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/380),e=1-Math.pow(1-k,3);shown=from+(to-from)*e;$('lvUnit').textContent=mx(shown);if(k<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+}
+let lastFig='';
+function renderCfg(){
+  document.querySelectorAll('.prods button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===prod));
+  $('pPlayera').hidden=prod!=='playera'; $('pGorra').hidden=prod!=='gorra'; $('pTermo').hidden=prod!=='termo';
+  document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',sel[s.dataset.k]===b.dataset.v)));
+  $('fColores').hidden=sel.imp!=='serigrafia';
+  $('fMalla').hidden=sel.calidad==='campana';
+  const gq=P.gorra[sel.calidad];
+  $('gHint').textContent=sel.calidad==='campana'?'Gorra sublimada, ideal para campañas y eventos masivos.':`Gorra de ${gq.n.toLowerCase()} con impresión DTF.`;
+  $('qty').min=P[prod].min;
+  const d=P[prod].min;
+  $('quick').innerHTML=[d,50,100,250,500].map(n=>`<button type="button" data-q="${n}">${n} pzas</button>`).join('');
+  const r=calc();
+  $('qErr').hidden=r.ok; $('qErr').textContent=`El pedido mínimo es de ${r.min} piezas.`;
+  tween(r.unit);
+  $('lvTotal').textContent=`Total ${mx(r.total)} · ${r.q} pzas`;
+  $('chips').innerHTML=`<span class="chip m">Escalón ${rango(r.esc)}</span>`
+    +(r.esc<ESC.n?`<span class="chip y">Desde ${d+(r.esc+1)*ESC.cada} pzas baja a ${mx(totalBruto(d+(r.esc+1)*ESC.cada)/(d+(r.esc+1)*ESC.cada))}</span>`:`<span class="chip y">Mejor precio</span>`);
+  const fig=figura();
+  if(fig!==lastFig){$('fig').innerHTML=fig;lastFig=fig;const s=$('fig').firstElementChild;if(s&&!reduced){s.classList.add('pop');setTimeout(()=>s.classList.remove('pop'),220)}}
+  const gan=r2(r.total-r.cost), real=r.cost?(gan/r.cost*100).toFixed(1).replace('.0',''):0;
+  const gl=r.tope?`Ganancia ajustada al total de ${r.tope} pzas (${real}%)`
+    :r.g.precio!=null?`Ganancia (precio público ${mx(r.g.precio)} por pieza, ${real}%)`:`Ganancia ${r.g.m}%`;
+  $('bd').innerHTML=r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${mx(x[1])}</td></tr>`).join('')
+    +`<tr><td><b>Costo de producción</b></td><td><b>${mx(r.cost)}</b></td></tr><tr class="gan"><td>${esc(gl)}</td><td>${mx(gan)}</td></tr>`
+    +`<tr class="tot"><td>Total partida</td><td>${mx(r.total)}</td></tr>`;
+  const s=regla()==='seri';let h='';
+  for(let i=0;i<=ESC.n;i++){const a=d+i*ESC.cada,g=ganancia(a);
+    h+=`<tr${i===r.esc?' class="on"':''}><td>${rango(i)}</td>${s?`<td>${mx(seriPrecio(sel.prenda,a))}</td>`:''}<td>${g.precio!=null?'precio fijo':g.m+'%'}</td><td>${mx(totalBruto(a)/a)}</td></tr>`}
+  $('tiers').innerHTML=`<table class="tiers"><thead><tr><th>Piezas</th>${s?'<th>Impresión x color</th>':''}<th>Ganancia</th><th>Precio por pieza</th></tr></thead><tbody>${h}</tbody></table>`;
+  $('add').disabled=!r.ok;
+}
+
+function totals(){
+  const sub=items.reduce((a,i)=>a+i.total,0), iva=$('iva').checked?sub*.16:0, tot=sub+iva;
+  return {sub,iva,tot,ant:tot*.7,sal:tot*.3};
+}
+const EMPTY='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="4"/><path d="M17 16h14M17 23h14M17 30h8"/></svg>';
+function renderQuote(fresh){
+  $('itemsWrap').innerHTML = items.length ? `<table class="items"><thead><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">P. unit.</th><th class="n">Importe</th><th></th></tr></thead><tbody>${
+    items.map((i,k)=>`<tr${fresh&&k===items.length-1?' class="new"':''}><td>${esc(i.desc)}<small>${esc(i.detail)}</small></td><td class="n">${i.q}</td><td class="n">${mx(i.total/i.q)}</td><td class="n">${mx(i.total)}</td><td><button class="rm" data-k="${k}" aria-label="Quitar ${esc(i.desc)}">×</button></td></tr>`).join('')
+  }</tbody></table>` : `<div class="empty">${EMPTY}<span>Aún no hay partidas. Configura un producto y pulsa “Agregar a la cotización”.</span></div>`;
+  const t=totals();
+  $('totals').innerHTML = `<div><span>Subtotal</span><span>${mx(t.sub)}</span></div>`
+    +($('iva').checked?`<div><span>IVA 16%</span><span>${mx(t.iva)}</span></div>`:'')
+    +`<div class="g"><span>Total</span><span>${mx(t.tot)}</span></div>`
+    +`<div class="a"><span>Anticipo 70%</span><span>${mx(t.ant)}</span></div>`
+    +`<div class="s"><span>Saldo contra entrega</span><span>${mx(t.sal)}</span></div>`;
+  $('pdf').disabled=!items.length;
+}
+function save(){
+  st={vig:+$('vig').value||15,setupXColor:$('setupXColor').checked,iva:$('iva').checked,biz:$('bizName').value,folio:$('folio').value};
+  store.set('settings',st); store.set('items',items);
+}
+
+document.querySelectorAll('.prods button').forEach(b=>b.addEventListener('click',()=>{qty[prod]=+$('qty').value||0;prod=b.dataset.p;$('qty').value=qty[prod];renderCfg()}));
+document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel[s.dataset.k]=b.dataset.v;renderCfg()}));
+$('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('qty').value=b.dataset.q;renderCfg()});
+$('qty').addEventListener('input',renderCfg);
+$('qMinus').addEventListener('click',()=>{$('qty').value=Math.max(P[prod].min,(+$('qty').value||0)-1);renderCfg()});
+$('qPlus').addEventListener('click',()=>{$('qty').value=Math.max(P[prod].min,(+$('qty').value||0)+1);renderCfg()});
+$('setupXColor').addEventListener('change',()=>{save();renderCfg()});
+['vig','bizName','folio'].forEach(id=>$(id).addEventListener('input',save));
+$('iva').addEventListener('change',()=>{save();renderQuote()});
+$('add').addEventListener('click',()=>{const r=calc();if(!r.ok)return;items.push({desc:r.desc,detail:r.detail,q:r.q,total:r.total});save();renderQuote(true);toast(`Agregado: ${r.q} × ${r.desc}`)});
+$('itemsWrap').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b)return;items.splice(+b.dataset.k,1);save();renderQuote();toast('Partida quitada')});
+$('clear').addEventListener('click',()=>{items=[];['cName','cCo','cTel'].forEach(i=>$(i).value='');$('folio').value=newFolio();save();renderQuote();toast('Cotización nueva lista')});
+
+/* ---------- PDF ---------- */
+function buildPdf(){
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'pt',format:'letter'});
+  const W=doc.internal.pageSize.getWidth(), L=48, R=W-48, ink=[22,19,28], mut=[106,100,114], mag=[225,29,116], cy=[6,182,212], ye=[251,191,36];
+  doc.setFillColor(...ink); doc.rect(0,0,W,112,'F');
+  doc.setFillColor(...cy); doc.rect(0,112,W/3,5,'F'); doc.setFillColor(...mag); doc.rect(W/3,112,W/3,5,'F'); doc.setFillColor(...ye); doc.rect(2*W/3,112,W/3+1,5,'F');
+  doc.setFillColor(...cy); doc.circle(L+5,40,5,'F'); doc.setFillColor(...mag); doc.circle(L+13,40,5,'F'); doc.setFillColor(...ye); doc.circle(L+21,40,5,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.setTextColor(255,255,255);
+  doc.text($('bizName').value.trim()||'Cotización',L,76);
+  doc.setFontSize(10); doc.setTextColor(...mag); doc.text('COTIZACIÓN',R,40,{align:'right'});
+  doc.setFont('helvetica','normal'); doc.setTextColor(205,198,214);
+  const vig=new Date(); vig.setDate(vig.getDate()+(+$('vig').value||15));
+  doc.text(`Folio: ${$('folio').value}`,R,58,{align:'right'});
+  doc.text(`Fecha: ${fecha(new Date())}`,R,72,{align:'right'});
+  doc.text(`Vigencia: ${fecha(vig)}`,R,86,{align:'right'});
+  let y=148; doc.setFontSize(9); doc.setTextColor(...mut); doc.text('PREPARADO PARA',L,y);
+  doc.setFontSize(13); doc.setTextColor(...ink); doc.setFont('helvetica','bold');
+  y+=18; doc.text($('cName').value.trim()||'—',L,y); doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...mut);
+  if($('cCo').value.trim()){y+=14;doc.text($('cCo').value.trim(),L,y)}
+  if($('cTel').value.trim()){y+=14;doc.text($('cTel').value.trim(),L,y)}
+  doc.autoTable({startY:y+22,margin:{left:L,right:48},
+    head:[['Concepto','Cant.','P. unitario','Importe']],
+    body:items.map(i=>[i.desc+'\n'+i.detail,String(i.q),mx(i.total/i.q),mx(i.total)]),
+    theme:'plain',styles:{font:'helvetica',fontSize:10,textColor:ink,cellPadding:{top:9,bottom:9,left:6,right:6},lineColor:[235,229,223],lineWidth:{bottom:.6}},
+    headStyles:{fontStyle:'bold',textColor:[255,255,255],fillColor:ink,fontSize:9},
+    alternateRowStyles:{fillColor:[251,248,245]},
+    columnStyles:{1:{halign:'right',cellWidth:50},2:{halign:'right',cellWidth:90},3:{halign:'right',cellWidth:95}},
+    didParseCell:d=>{if(d.section==='head'&&d.column.index>0)d.cell.styles.halign='right'}});
+  const t=totals(); y=doc.lastAutoTable.finalY+22; const x1=R-230;
+  const row=(a,b,bold,size,color)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size||10);doc.setTextColor(...(color||(bold?ink:mut)));doc.text(a,x1,y);doc.text(b,R,y,{align:'right'});y+=size?24:16};
+  row('Subtotal',mx(t.sub)); if($('iva').checked) row('IVA 16%',mx(t.iva));
+  doc.setFillColor(...mag); doc.roundedRect(x1-10,y-4,R-x1+20,34,6,6,'F'); y+=18;
+  row(`Total${$('iva').checked?'':' (sin IVA)'}`,mx(t.tot),true,14,[255,255,255]); y+=4;
+  row('Anticipo 70%',mx(t.ant),true); row('Saldo 30%',mx(t.sal));
+  y+=18; if(y>650){doc.addPage();y=64}
+  doc.setFillColor(254,246,224); doc.roundedRect(L,y,R-L,78,8,8,'F');
+  doc.setFillColor(...ye); doc.rect(L,y,4,78,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...ink);
+  doc.text('Condiciones',L+16,y+21);
+  doc.setFont('helvetica','normal'); doc.setTextColor(...mut);
+  doc.text('• Se requiere el 70% de anticipo para iniciar el pedido.',L+16,y+39);
+  doc.text('• Las fechas de entrega se negocian al momento del pago.',L+16,y+53);
+  doc.text(`• Precios en pesos mexicanos ${$('iva').checked?'con IVA incluido.':'sin IVA. Si requiere factura se suma el 16% de IVA.'}`,L+16,y+67);
+  doc.setFontSize(9); doc.setTextColor(...mut); doc.text('Gracias por su preferencia.',W/2,760,{align:'center'});
+  return doc;
+}
+// Descarga: dentro de Claude usa la capacidad "downloads"; en cualquier otro sitio, descarga normal
+let dlNs=null, dlTry=null;
+function getDl(){
+  if(dlNs) return Promise.resolve(dlNs);
+  if(!(window.claude&&window.claude.use)) return Promise.resolve(null);
+  if(!dlTry) dlTry=Promise.race([window.claude.use('downloads').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),5000))]).then(d=>(dlNs=d));
+  return dlTry;
+}
+getDl();
+$('pdf').addEventListener('click',async()=>{
+  if(!items.length) return;
+  if(!window.jspdf){toast('No se pudo cargar el generador de PDF. Revisa tu conexión y recarga.');return}
+  const doc=buildPdf(), name=`${$('folio').value||'cotizacion'}.pdf`.replace(/[^\w.-]+/g,'_'), blob=doc.output('blob');
+  const dl=await getDl();
+  if(dl){try{await dl.save({filename:name,data:blob});toast('PDF descargado')}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada':'No se pudo descargar aquí. Abre el cotizador en el navegador.')}return}
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);toast('PDF descargado');
+});
+
+$('qty').value=qty[prod];
+renderCfg(); renderQuote();
+}
+</script>
+</body>
+</html>
