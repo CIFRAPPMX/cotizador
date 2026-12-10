@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-modo="publico" data-ver="20261210030917">
+<html lang="es" data-modo="publico" data-ver="20261210180804">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -118,6 +118,18 @@ button:active{transform:scale(.97)}
 .switch:checked{background:var(--mag)}.switch:checked::after{transform:translateX(18px)}
 .notes{margin-top:18px;border-radius:14px;padding:14px 16px;font-size:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ye) 22%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--ye) 45%,var(--line))}
 .notes p{margin:4px 0}
+.mock{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.mock .mh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline;margin-bottom:10px}
+.mock .mh b{color:var(--mag)}.mock .mh span{font-size:13px;color:var(--mut)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.mgrid:not(:empty){margin-bottom:10px}
+.mth{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.mth img{width:100%;height:100%;object-fit:contain;display:block}
+.mth button{position:absolute;top:6px;right:6px;min-height:32px;width:32px;padding:0;border-radius:50%;border:0;background:rgba(7,59,63,.85);color:#fff;font-size:18px;line-height:1}
+.mdrop{display:flex;align-items:center;gap:12px;margin:0;padding:14px;border:2px dashed color-mix(in srgb,var(--mag) 40%,var(--line));border-radius:12px;cursor:pointer;font-size:14px;font-weight:500;color:var(--mut);transition:background .15s,border-color .15s}
+.mdrop svg{width:30px;height:30px;flex:none;color:var(--mag)}.mdrop b{color:var(--ink)}
+.mdrop:hover,.mock.over .mdrop{background:var(--mag-soft);border-color:var(--mag)}
+.mock.full .mdrop{display:none}
+.mdrop:focus-within{outline:3px solid color-mix(in srgb,var(--mag) 55%,transparent)}
 .bank{margin-top:12px;border-radius:14px;padding:14px 16px;font-size:14px;border:1px solid var(--line);border-left:4px solid var(--mag);background:var(--soft)}
 .bank .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.bank .bh b{color:var(--mag)}
 .bank dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:0}.bank dt{color:var(--mut)}.bank dd{margin:0;font-weight:600}
@@ -297,6 +309,16 @@ dialog::backdrop{background:rgba(4,30,32,.65)}
   <label class="check"><input type="checkbox" class="switch" id="iva"> Requiere factura (+16% IVA)</label>
 
   <div class="totals" id="totals"></div>
+
+  <div class="mock" id="mock">
+    <div class="mh"><b>Mockup del producto</b><span>Opcional · sale en el PDF · hasta 4 imágenes</span></div>
+    <div class="mgrid" id="mGrid"></div>
+    <label class="mdrop" id="mDrop" for="mFile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+      <span><b>Subir imagen</b> o arrástrala aquí · también puedes pegarla con Ctrl+V</span>
+    </label>
+    <input type="file" id="mFile" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+  </div>
 
   <div class="notes">
     <p><b>Se requiere el 70% de anticipo</b> para iniciar el pedido.</p>
@@ -547,6 +569,7 @@ function totals(){return totalsOf(items,$('iva').checked)}
 /* ---------- Datos: cotizaciones y pedidos ---------- */
 let cots=store.get('cotizaciones',[]), peds=store.get('pedidos',[]);
 let curId=st.curId||null;
+let mocks=store.get('mock',[]);  // imágenes del mockup: {src,w,h,fmt}
 if(st.cli){$('cName').value=st.cli.n||'';$('cCo').value=st.cli.co||'';$('cTel').value=st.cli.tel||''}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -651,7 +674,7 @@ function save(){
       cli:{n:$('cName').value,co:$('cCo').value,tel:$('cTel').value},curId};
   store.set('settings',st); store.set('items',items);
 }
-function borrador(){return {folio:$('folio').value.trim()||newFolio(),cliente:{n:$('cName').value.trim(),co:$('cCo').value.trim(),tel:$('cTel').value.trim()},items:items.map(i=>({...i})),iva:$('iva').checked,vig:+$('vig').value||15}}
+function borrador(){return {folio:$('folio').value.trim()||newFolio(),cliente:{n:$('cName').value.trim(),co:$('cCo').value.trim(),tel:$('cTel').value.trim()},items:items.map(i=>({...i})),iva:$('iva').checked,vig:+$('vig').value||15,mockups:mocks.slice()}}
 function guardarCot(silencio){
   if(!items.length)return null;
   const d=borrador(); let rec=curId&&cots.find(c=>c.id===curId);
@@ -667,9 +690,10 @@ function abrirCot(id){
   items=c.items.map(i=>({...i}));curId=c.id;
   $('folio').value=c.folio;$('cName').value=c.cliente.n||'';$('cCo').value=c.cliente.co||'';$('cTel').value=c.cliente.tel||'';
   $('iva').checked=!!c.iva;$('vig').value=c.vig||15;
+  setMocks(c.mockups||[]);
   save();renderQuote();location.hash='cotizar';scrollTo(0,0);toast(`Abriste ${c.folio}`);
 }
-function limpiar(){items=[];curId=null;['cName','cCo','cTel'].forEach(i=>$(i).value='');$('folio').value=newFolio();save();renderQuote()}
+function limpiar(){items=[];curId=null;setMocks([]);['cName','cCo','cTel'].forEach(i=>$(i).value='');$('folio').value=newFolio();save();renderQuote()}
 
 document.querySelectorAll('.prods button').forEach(b=>b.addEventListener('click',()=>{qty[prod]=+$('qty').value||0;prod=b.dataset.p;$('qty').value=qty[prod];renderCfg()}));
 document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel[s.dataset.k]=b.dataset.v;renderCfg()}));
@@ -691,6 +715,47 @@ $('copyBank').addEventListener('click',async()=>{
   catch(e){const r=document.createRange();r.selectNodeContents(document.querySelector('.bank dl'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selecciona y copia con Ctrl+C')}
 });
 $('toPed').addEventListener('click',()=>{const rec=guardarCot(true);if(rec)dialogoPago('pedido',rec)});
+
+/* ---------- Mockups ---------- */
+const MAXM=4;
+function setMocks(l){mocks=l;try{store.set('mock',mocks)}catch(e){}renderMocks()}
+function renderMocks(){
+  $('mGrid').innerHTML=mocks.map((m,i)=>`<div class="mth"><img src="${m.src}" alt="Mockup ${i+1}"><button type="button" data-mi="${i}" aria-label="Quitar mockup ${i+1}">×</button></div>`).join('');
+  $('mock').classList.toggle('full',mocks.length>=MAXM);
+}
+// Reduce la imagen (máx. 1400 px) para que el PDF y el guardado sean ligeros; fondo blanco para PNG transparentes
+async function prepararImagen(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image(); img.src=url; await img.decode();
+    const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)), w=Math.round(img.naturalWidth*k), hh=Math.round(img.naturalHeight*k);
+    const c=document.createElement('canvas'); c.width=w; c.height=hh; const g=c.getContext('2d');
+    g.fillStyle='#fff'; g.fillRect(0,0,w,hh); g.drawImage(img,0,0,w,hh);
+    return {src:c.toDataURL('image/jpeg',.85),w,h:hh,fmt:'JPEG'};
+  }finally{URL.revokeObjectURL(url)}
+}
+async function agregarMocks(files){
+  const imgs=[...files].filter(f=>/^image\//.test(f.type));
+  if(!imgs.length){toast('Elige una imagen (PNG, JPG o WebP)');return}
+  const libres=MAXM-mocks.length;
+  if(libres<=0){toast(`Máximo ${MAXM} imágenes`);return}
+  const nuevas=[];
+  for(const f of imgs.slice(0,libres)){try{nuevas.push(await prepararImagen(f))}catch(e){toast(`No se pudo leer ${f.name}`)}}
+  if(!nuevas.length)return;
+  setMocks(mocks.concat(nuevas));
+  toast(imgs.length>libres?`Se agregaron ${nuevas.length}; el máximo es ${MAXM}`:`Mockup agregado${nuevas.length>1?'s':''}`);
+}
+$('mFile').addEventListener('change',()=>{const f=$('mFile').files;if(f.length)agregarMocks(f);$('mFile').value=''});
+$('mGrid').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(!b)return;const l=mocks.slice();l.splice(+b.dataset.mi,1);setMocks(l);toast('Mockup quitado')});
+['dragenter','dragover'].forEach(ev=>$('mock').addEventListener(ev,e=>{e.preventDefault();$('mock').classList.add('over')}));
+['dragleave','drop'].forEach(ev=>$('mock').addEventListener(ev,e=>{e.preventDefault();if(ev==='dragleave'&&$('mock').contains(e.relatedTarget))return;$('mock').classList.remove('over')}));
+$('mock').addEventListener('drop',e=>{if(e.dataTransfer.files.length)agregarMocks(e.dataTransfer.files)});
+document.addEventListener('paste',e=>{
+  if($('vCotizar').hidden)return;
+  const f=[...(e.clipboardData?.files||[])].filter(x=>/^image\//.test(x.type));
+  if(f.length){e.preventDefault();agregarMocks(f)}
+});
+renderMocks();
 
 /* ---------- Listas ---------- */
 const acc=(act,id,txt,cls)=>`<button class="sm ${cls||''}" data-act="${act}" data-id="${esc(id)}">${txt}</button>`;
@@ -893,6 +958,28 @@ function pdfBanco(doc,x,y,w,ref){
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...C.mut); doc.text(ref,x+14,y+92);
   return h;
 }
+// Sección "Propuesta visual": 1 imagen grande, o 2 por renglón
+function pdfMockups(k,list){
+  if(!list.length)return;
+  const {doc,L,R,H}=k, W=R-L, gap=14, fondo=H-60, col=list.length===1?1:2, cw=(W-gap*(col-1))/col, maxH=list.length===1?330:220;
+  const titulo=()=>{doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...C.teal);doc.text('Propuesta visual (mockup)',L,k.y);k.y+=12};
+  k.y+=30;
+  if(k.y+maxH+40>fondo){doc.addPage();k.y=64}
+  titulo();
+  for(let i=0;i<list.length;i+=col){
+    const fila=list.slice(i,i+col);
+    const alto=Math.min(maxH,Math.max(...fila.map(m=>cw*m.h/m.w)));
+    if(k.y+alto+24>fondo){doc.addPage();k.y=64;titulo()}
+    fila.forEach((m,j)=>{
+      const x0=L+j*(cw+gap), r=Math.min((cw-16)/m.w,(alto-16)/m.h), w=m.w*r, h=m.h*r;
+      doc.setFillColor(248,250,249); doc.setDrawColor(226,232,230); doc.setLineWidth(.8); doc.roundedRect(x0,k.y,cw,alto,8,8,'FD');
+      try{doc.addImage(m.src,m.fmt||'JPEG',x0+(cw-w)/2,k.y+(alto-h)/2,w,h,undefined,'FAST')}catch(e){}
+    });
+    k.y+=alto+gap;
+  }
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...C.mut);
+  doc.text('Imagen ilustrativa. Los colores y medidas finales pueden variar ligeramente en la producción.',L,k.y+2); k.y+=14;
+}
 function pdfCotizacion(d){
   const f=d.fecha?deISO(d.fecha):new Date(), vig=new Date(f); vig.setDate(vig.getDate()+(d.vig||15));
   const k=pdfBase('COTIZACIÓN',[`Folio: ${d.folio}`,`Fecha: ${fecha(f)}`,`Vigencia: ${fecha(vig)}`],d.cliente,d.items);
@@ -909,6 +996,8 @@ function pdfCotizacion(d){
   doc.text('• Se requiere el 70% de anticipo para iniciar el pedido.',L+16,k.y+39);
   doc.text('• Las fechas de entrega se negocian al momento del pago.',L+16,k.y+53);
   doc.text(`• Precios en pesos mexicanos ${d.iva?'con IVA incluido.':'sin IVA. Si requiere factura se suma el 16% de IVA.'}`,L+16,k.y+67);
+  k.y+=78;
+  pdfMockups(k,d.mockups||[]);
   pdfPie(doc,k.W,k.H,L,R); return doc;
 }
 function pdfNota(p){
