@@ -118,6 +118,10 @@ button:active{transform:scale(.97)}
 .switch:checked{background:var(--mag)}.switch:checked::after{transform:translateX(18px)}
 .notes{margin-top:18px;border-radius:14px;padding:14px 16px;font-size:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ye) 22%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--ye) 45%,var(--line))}
 .notes p{margin:4px 0}
+.bank{margin-top:12px;border-radius:14px;padding:14px 16px;font-size:14px;border:1px solid var(--line);border-left:4px solid var(--mag);background:var(--soft)}
+.bank .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.bank .bh b{color:var(--mag)}
+.bank dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:0}.bank dt{color:var(--mut)}.bank dd{margin:0;font-weight:600}
+.bank .clabe{font-size:17px;font-weight:800;letter-spacing:.03em;font-variant-numeric:tabular-nums;user-select:all}
 details{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:600;min-height:32px}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -293,6 +297,10 @@ dialog::backdrop{background:rgba(4,30,32,.65)}
   <div class="notes">
     <p><b>Se requiere el 70% de anticipo</b> para iniciar el pedido.</p>
     <p>Las fechas de entrega se negocian al momento del pago.</p>
+  </div>
+  <div class="bank">
+    <div class="bh"><b>Datos para pago</b><button type="button" class="sm" id="copyBank">Copiar datos</button></div>
+    <dl><dt>Banco</dt><dd>Hey Banco</dd><dt>Titular</dt><dd>Servicios Integrales Montout</dd><dt>CLABE</dt><dd class="clabe">167580000083757034</dd></dl>
   </div>
 
   <button class="primary" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Descargar PDF</button>
@@ -670,6 +678,12 @@ $('add').addEventListener('click',()=>{const r=calc();if(!r.ok)return;items.push
 $('itemsWrap').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b)return;items.splice(+b.dataset.k,1);save();renderQuote();toast('Partida quitada')});
 $('clear').addEventListener('click',()=>{limpiar();toast('Cotización nueva lista')});
 $('saveCot').addEventListener('click',()=>guardarCot());
+$('copyBank').addEventListener('click',async()=>{
+  const t=totals(), folio=$('folio').value;
+  const txt=`Datos para pago\nBanco: ${EMPRESA.banco}\nTitular: ${EMPRESA.titular}\nCLABE: ${EMPRESA.clabe}`+(items.length?`\nAnticipo 70%: ${mx(t.ant)}\nReferencia: ${folio}`:'');
+  try{await navigator.clipboard.writeText(txt);toast('Datos de pago copiados')}
+  catch(e){const r=document.createRange();r.selectNodeContents(document.querySelector('.bank dl'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selecciona y copia con Ctrl+C')}
+});
 $('toPed').addEventListener('click',()=>{const rec=guardarCot(true);if(rec)dialogoPago('pedido',rec)});
 
 /* ---------- Listas ---------- */
