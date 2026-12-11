@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-modo="interno" data-ver="20261210234810">
+<html lang="es" data-modo="interno" data-ver="20261211225340">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -47,7 +47,7 @@ input:hover{border-color:color-mix(in srgb,var(--mag) 35%,var(--line))}
 input:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--mag) 55%,transparent);outline-offset:2px;border-color:var(--mag)}
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;transition:background .18s,color .18s,border-color .18s,transform .12s,box-shadow .18s}
 button:active{transform:scale(.97)}
-.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.prods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
 .prods button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;min-height:96px}
 .prods svg{width:44px;height:44px}
 .prods button:hover{border-color:var(--mag)}
@@ -118,6 +118,19 @@ button:active{transform:scale(.97)}
 .switch:checked{background:var(--mag)}.switch:checked::after{transform:translateX(18px)}
 .notes{margin-top:18px;border-radius:14px;padding:14px 16px;font-size:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ye) 22%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--ye) 45%,var(--line))}
 .notes p{margin:4px 0}
+.desc{margin:4px 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.desc .dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.desc .dh label{margin:0}
+.dt{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.dt button{min-height:34px;min-width:44px;border:0;border-radius:0;background:var(--card);color:var(--ink);font-weight:700}
+.dt button[aria-pressed=true]{background:var(--mag);color:#fff}
+.drow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.drow .pres{margin:0}
+.dinp{position:relative;display:inline-block}.dinp>span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:700;pointer-events:none}
+.dinp input{padding-left:28px;width:130px;font-weight:700}
+.sm[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#fff}
+.totals .dsc{color:var(--mag);font-weight:700}
+.adj{display:inline-block;margin-top:4px;min-height:28px;padding:2px 10px;border:1px dashed color-mix(in srgb,var(--mag) 45%,var(--line));background:transparent;color:var(--mag);border-radius:8px;font-size:12.5px;font-weight:600}
+.adj:hover{background:var(--mag-soft)}.adj.on{border-style:solid;background:var(--mag-soft)}
+.adjed{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.adjed .dinp input{width:120px;min-height:38px}
 .mock{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
 .mock .mh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline;margin-bottom:10px}
 .mock .mh b{color:var(--mag)}.mock .mh span{font-size:13px;color:var(--mut)}
@@ -208,7 +221,7 @@ dialog::backdrop{background:rgba(4,30,32,.65)}
  .list td{border:0;padding:3px 0;display:flow-root}.list td[data-l]::before{content:attr(data-l);float:left;width:6.5em;color:var(--mut);font-size:13px}
  .list .n{text-align:left}.acts{justify-content:flex-start;margin-top:6px}}
 @media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}.sheet{position:static}}
-@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.stage .fig{max-width:220px;width:100%;margin:0 auto}.items th:nth-child(3),.items td:nth-child(3){display:none}.prods button{min-height:84px}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.stage .fig{max-width:220px;width:100%;margin:0 auto}.items th:nth-child(3),.items td:nth-child(3){display:none}.prods button{min-height:84px}.prods{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -221,7 +234,7 @@ dialog::backdrop{background:rgba(4,30,32,.65)}
     <div>
       <img class="brandLogo hdlogo" alt="Qué Letrero · Anuncios luminosos" width="190" height="83">
       <h1>Cotiza en <em>segundos</em></h1>
-      <p>Playeras, gorras y termos personalizados. Elige, ajusta piezas y descarga tu cotización en PDF.</p>
+      <p>Playeras, gorras, termos y anuncios luminosos. Elige, ajusta piezas y descarga tu cotización en PDF.</p>
     </div>
   </div>
 </header>
@@ -243,6 +256,7 @@ dialog::backdrop{background:rgba(4,30,32,.65)}
     <button role="tab" data-p="playera" aria-selected="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 8l5-2q3 3 6 0l5 2 10 9-5 6-3-2v21H14V21l-3 2-5-6z" fill="var(--cy)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>Playeras</button>
     <button role="tab" data-p="gorra" aria-selected="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30q0-18 16-18t16 18z" fill="var(--mag)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M30 30q12 0 15 4-8 3-20 0" fill="var(--mag)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="11" r="2" fill="var(--ink)"/></svg>Gorras</button>
     <button role="tab" data-p="termo" aria-selected="false"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="6" rx="2" fill="var(--ink)"/><path d="M14 12h20l-2 30H16z" fill="var(--ye)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M19 22h10M19 27h10" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/></svg>Termos</button>
+    <button role="tab" data-p="anuncio" aria-selected="false"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="16" fill="var(--ye)" stroke="var(--ink)" stroke-width="2"/><circle cx="24" cy="26" r="10" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/><rect x="22" y="4" width="4" height="6" rx="1" fill="var(--ink)"/></svg>Anuncios</button>
   </div>
 
   <div id="pPlayera">
@@ -265,6 +279,12 @@ dialog::backdrop{background:rgba(4,30,32,.65)}
       <div class="hint">Grabado láser. Incluye 1 termo de prueba en el costo.</div></div>
   </div>
 
+  <div id="pAnuncio" hidden>
+    <div class="f"><span class="lbl">Producto</span><div class="seg" data-k="anuncio"><button data-v="redonda">Caja de luz redonda</button><button data-v="giratoria">Caja giratoria redonda</button><button data-v="marco">Marco retroiluminado LED</button><button data-v="rect">Caja de luz rectangular</button></div>
+      <div class="hint" id="aHint"></div></div>
+    <div class="f"><span class="lbl">Medida</span><div class="seg" data-k="medida" id="aMedidas"></div></div>
+  </div>
+
   <div class="f">
     <label for="qty">Cantidad de piezas</label>
     <div class="step"><button type="button" id="qMinus" aria-label="Restar una pieza">−</button><input id="qty" type="number" inputmode="numeric" min="1" step="1"><button type="button" id="qPlus" aria-label="Sumar una pieza">+</button></div>
@@ -283,7 +303,7 @@ dialog::backdrop{background:rgba(4,30,32,.65)}
   </div>
   <table class="bd interno" id="bd"></table>
   <button class="primary" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar a la cotización</button>
-  <h3>Precio por escalón con esta configuración</h3>
+  <h3 id="tiersT">Precio por escalón con esta configuración</h3>
   <div id="tiers"></div>
 
   <details class="interno">
@@ -307,6 +327,13 @@ dialog::backdrop{background:rgba(4,30,32,.65)}
   <div id="itemsWrap"></div>
 
   <label class="check"><input type="checkbox" class="switch" id="iva"> Requiere factura (+16% IVA)</label>
+
+  <div class="desc interno" id="descBox">
+    <div class="dh"><label for="dVal">Descuento</label>
+      <div class="dt" role="group" aria-label="Tipo de descuento"><button type="button" data-t="%">%</button><button type="button" data-t="$">$</button></div></div>
+    <div class="drow"><div class="dinp"><span id="dSym">%</span><input id="dVal" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+      <div class="pres" id="dPres"><button type="button" class="sm" data-dp="5">5%</button><button type="button" class="sm" data-dp="10">10%</button><button type="button" class="sm" data-dp="15">15%</button><button type="button" class="sm" data-dp="0">Sin descuento</button></div></div>
+  </div>
 
   <div class="totals" id="totals"></div>
 
@@ -407,7 +434,13 @@ const P = {
     // Serigrafía por color por pieza: baja cada 20 piezas (12–31, 32–51, …) hasta el tope
     seri:{blanca:{base:16,paso:1.6,tope:8},color:{base:30,paso:3,tope:15},desde:12}},
   gorra:{campana:{base:14,imp:1,n:'Campaña (sublimada)'},economica:{base:30,imp:4,n:'Económica acrílico'},intermedia:{base:50,imp:4,n:'Intermedia'},premium:{base:65,imp:4,n:'Premium'},min:12},
-  termo:{oz:{20:75,30:85},grabado:35,merma:1,min:10}
+  termo:{oz:{20:75,30:85},grabado:35,merma:1,min:10},
+  // Productos de queletrero.com.mx: precio de lista por pieza (sin escalones)
+  anuncio:{min:1,cat:{
+    redonda:{n:'Caja de Luz Redonda',d:'Uso exterior. Luz LED en todo el perímetro, hasta 70% menos consumo de energía.',m:{'50 cm':1280,'60 cm':1560,'80 cm':1870,'100 cm':2980}},
+    giratoria:{n:'Caja Giratoria Redonda de Luz',d:'Caja de luz redonda giratoria con iluminación LED, para exterior.',m:{'60 cm':2980}},
+    marco:{n:'Marco Retroiluminado LED',d:'Marco de aluminio con retroiluminación LED para tus impresiones.',m:{'50 × 70 cm':1299,'60 × 90 cm':1699,'70 × 120 cm':1999}},
+    rect:{n:'Caja de Luz Rectangular',d:'Uso exterior. Luz LED en todo el perímetro, hasta 70% menos consumo de energía.',m:{'50 × 70 cm':1470}}}}
 };
 // Escalones de 20 piezas desde el mínimo de cada producto (5 bajadas)
 const ESC={cada:20,n:5};
@@ -427,18 +460,21 @@ const fecha = d => d.toLocaleDateString('es-MX',{day:'numeric',month:'long',year
 const newFolio = () => 'COT-'+ymd(new Date())+'-'+String(Math.floor(Math.random()*900)+100);
 
 let prod = 'playera';
-let sel = {manga:'corta',prenda:'blanca',imp:'serigrafia',colores:'1',calidad:'economica',malla:'con',oz:'20',grabados:'1'};
-let qty = {playera:12,gorra:12,termo:10};
+let sel = {manga:'corta',prenda:'blanca',imp:'serigrafia',colores:'1',calidad:'economica',malla:'con',oz:'20',grabados:'1',anuncio:'redonda',medida:'50 cm'};
+let qty = {playera:12,gorra:12,termo:10,anuncio:1};
+const anun=()=>P.anuncio.cat[sel.anuncio];
+const precioAnuncio=()=>anun().m[sel.medida]||Object.values(anun().m)[0];
 let items = store.get('items',[]);
 let st = store.get('settings',{vig:15,setupXColor:true,iva:false,biz:'',folio:newFolio()});
 $('vig').value=st.vig||15; $('setupXColor').checked=st.setupXColor!==false; $('iva').checked=!!st.iva; $('folio').value=st.folio||newFolio();
 
+let desc=st.desc||{t:'%',v:0};
 let tt; function toast(t){$('msg').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)}
 
 function escalon(q,desde){return Math.min(ESC.n,Math.max(0,Math.floor((q-desde)/ESC.cada)))}
 function seriPrecio(prenda,q){const t=P.playera.seri[prenda];return Math.max(t.tope,r2(t.base-t.paso*escalon(q,P.playera.seri.desde)))}
-function regla(){return prod==='playera'?(sel.imp==='serigrafia'?'seri':'dtf'):prod==='gorra'?(GAN[sel.calidad]?sel.calidad:'gorra'):'termo'}
-function ganancia(q){const g=GAN[regla()],t=escalon(q,P[prod].min);return g.fijo?{precio:r2(g.base-g.paso*t)}:{m:g.base-g.paso*t}}
+function regla(){return prod==='anuncio'?'anuncio':prod==='playera'?(sel.imp==='serigrafia'?'seri':'dtf'):prod==='gorra'?(GAN[sel.calidad]?sel.calidad:'gorra'):'termo'}
+function ganancia(q){if(prod==='anuncio')return {precio:precioAnuncio()};const g=GAN[regla()],t=escalon(q,P[prod].min);return g.fijo?{precio:r2(g.base-g.paso*t)}:{m:g.base-g.paso*t}}
 function totalBruto(q){const c=costo(q),g=ganancia(q);return r2(g.precio!=null?g.precio*q:c.cost*(1+g.m/100))}
 function rango(i){const d=P[prod].min,a=d+i*ESC.cada;return i<ESC.n?`${a}–${a+ESC.cada-1}`:`${a} o más`}
 
@@ -461,6 +497,10 @@ function costo(q){
     rows.push([`${sel.calidad==='campana'?'Sublimación':'Impresión DTF'} $${g.imp} × ${q}`, g.imp*q]);
     desc=`Gorra ${g.n}`+(sel.calidad==='campana'?'':` ${sel.malla} malla`);
     detail=sel.calidad==='campana'?'Impresión sublimada':'Impresión DTF';
+  } else if(prod==='anuncio'){
+    const a=anun(), pr=precioAnuncio();
+    rows.push([`${a.n} ${sel.medida} × ${q} (precio de lista)`, pr*q]);
+    desc=a.n; detail=`Medida ${sel.medida}`;
   } else {
     const p=P.termo.oz[sel.oz], gr=+sel.grabados;
     rows.push([`Termo ${sel.oz} oz $${p} × ${q}`, p*q]);
@@ -510,6 +550,17 @@ function figura(){
       <path d="M30 134 Q20 146 40 152 Q96 160 120 140 Q80 128 30 134 Z" fill="${col}" stroke="${edge}" stroke-width="2.5" stroke-linejoin="round"/>
       <circle cx="100" cy="56" r="4" fill="${edge}"/>${logo}</svg>`;
   }
+  if(prod==='anuncio'){
+    const glow='<defs><radialGradient id="lz" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff6d6"/><stop offset="1" stop-color="#fabe0a"/></radialGradient><filter id="bl"><feGaussianBlur stdDeviation="6"/></filter></defs>';
+    const logo='<text x="100" y="98" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="22" fill="#094f54">TU</text><text x="100" y="120" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="22" fill="#094f54">LOGO</text>';
+    if(sel.anuncio==='redonda'||sel.anuncio==='giratoria'){
+      const r={'50 cm':52,'60 cm':58,'80 cm':66,'100 cm':74}[sel.medida]||58;
+      return `<svg viewBox="0 0 200 200" aria-label="Vista previa: ${esc(anun().n)}">${glow}<circle cx="100" cy="104" r="${r+8}" fill="#fabe0a" opacity=".55" filter="url(#bl)"/>${sel.anuncio==='giratoria'?'<rect x="96" y="10" width="8" height="26" rx="3" fill="#cfd8d6"/><path d="M78 14 a24 8 0 0 1 44 0" fill="none" stroke="#fabe0a" stroke-width="3" stroke-linecap="round"/>':'<rect x="96" y="20" width="8" height="18" rx="3" fill="#cfd8d6"/>'}<circle cx="100" cy="104" r="${r}" fill="url(#lz)" stroke="#e9eef0" stroke-width="7"/>${logo}</svg>`;
+    }
+    const [w,hh]=sel.anuncio==='marco'?({'50 × 70 cm':[92,128],'60 × 90 cm':[100,146],'70 × 120 cm':[104,160]}[sel.medida]||[92,128]):[128,92];
+    const x=100-w/2,y=100-hh/2;
+    return `<svg viewBox="0 0 200 200" aria-label="Vista previa: ${esc(anun().n)}">${glow}<rect x="${x-6}" y="${y-6}" width="${w+12}" height="${hh+12}" rx="10" fill="#fabe0a" opacity=".5" filter="url(#bl)"/><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${sel.anuncio==='marco'?3:8}" fill="url(#lz)" stroke="${sel.anuncio==='marco'?'#b9c2c0':'#e9eef0'}" stroke-width="${sel.anuncio==='marco'?5:7}"/>${logo}</svg>`;
+  }
   const h=sel.oz==='30'?134:110, top=176-h, gr=+sel.grabados;
   let marks='';for(let i=0;i<gr;i++){const y=top+28+i*(Math.min(26,(h-44)/gr));marks+=`<rect x="80" y="${y}" width="40" height="${Math.min(16,(h-50)/gr)}" rx="3" fill="#fff" opacity=".55"/>`}
   return `<svg viewBox="0 0 200 200" aria-label="Vista previa del termo"><defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#8f8a99"/><stop offset=".35" stop-color="#e9e6ee"/><stop offset=".6" stop-color="#b6b0bf"/><stop offset="1" stop-color="#6d6878"/></linearGradient></defs>
@@ -533,7 +584,10 @@ function tween(to){
 let lastFig='';
 function renderCfg(){
   document.querySelectorAll('.prods button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===prod));
-  $('pPlayera').hidden=prod!=='playera'; $('pGorra').hidden=prod!=='gorra'; $('pTermo').hidden=prod!=='termo';
+  $('pPlayera').hidden=prod!=='playera'; $('pGorra').hidden=prod!=='gorra'; $('pTermo').hidden=prod!=='termo'; $('pAnuncio').hidden=prod!=='anuncio';
+  const ms=Object.keys(anun().m); if(!ms.includes(sel.medida))sel.medida=ms[0];
+  $('aMedidas').innerHTML=ms.map(m=>`<button data-v="${esc(m)}">${esc(m)} · ${mx(anun().m[m])}</button>`).join('');
+  $('aHint').textContent=anun().d;
   document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',sel[s.dataset.k]===b.dataset.v)));
   $('fColores').hidden=sel.imp!=='serigrafia';
   $('fMalla').hidden=sel.calidad==='campana';
@@ -541,18 +595,20 @@ function renderCfg(){
   $('gHint').textContent=sel.calidad==='campana'?'Gorra sublimada, ideal para campañas y eventos masivos.':`Gorra de ${gq.n.toLowerCase()} con impresión DTF.`;
   $('qty').min=P[prod].min;
   const d=P[prod].min;
-  $('quick').innerHTML=[d,50,100,250,500].map(n=>`<button type="button" data-q="${n}">${n} pzas</button>`).join('');
+  $('quick').innerHTML=(prod==='anuncio'?[1,2,3,5,10]:[d,50,100,250,500]).map(n=>`<button type="button" data-q="${n}">${n} pzas</button>`).join('');
   const r=calc();
   $('qErr').hidden=r.ok; $('qErr').textContent=`El pedido mínimo es de ${r.min} piezas.`;
   tween(r.unit);
   $('lvTotal').textContent=`Total ${mx(r.total)} · ${r.q} pzas`;
-  $('chips').innerHTML=`<span class="chip m">Escalón ${rango(r.esc)}</span>`
+  $('chips').innerHTML=prod==='anuncio'?`<span class="chip m">Precio de lista</span><span class="chip y">${esc(sel.medida)}</span>`:`<span class="chip m">Escalón ${rango(r.esc)}</span>`
     +(r.esc<ESC.n?`<span class="chip y">Desde ${d+(r.esc+1)*ESC.cada} pzas baja a ${mx(totalBruto(d+(r.esc+1)*ESC.cada)/(d+(r.esc+1)*ESC.cada))}</span>`:`<span class="chip y">Mejor precio</span>`);
   const fig=figura();
   if(fig!==lastFig){$('fig').innerHTML=fig;lastFig=fig;const s=$('fig').firstElementChild;if(s&&!reduced){s.classList.add('pop');setTimeout(()=>s.classList.remove('pop'),220)}}
   const gan=r2(r.total-r.cost), real=r.cost?(gan/r.cost*100).toFixed(1).replace('.0',''):0;
   const gl=r.tope?`Ganancia ajustada al total de ${r.tope} pzas (${real}%)`
     :r.g.precio!=null?`Ganancia (precio público ${mx(r.g.precio)} por pieza, ${real}%)`:`Ganancia ${r.g.m}%`;
+  $('tiers').hidden=$('tiersT').hidden=prod==='anuncio';
+  if(prod==='anuncio'){$('bd').innerHTML=r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${mx(x[1])}</td></tr>`).join('')+`<tr class="tot"><td>Total partida</td><td>${mx(r.total)}</td></tr>`;$('add').disabled=!r.ok;return}
   $('bd').innerHTML=r.rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${mx(x[1])}</td></tr>`).join('')
     +`<tr><td><b>Costo de producción</b></td><td><b>${mx(r.cost)}</b></td></tr><tr class="gan"><td>${esc(gl)}</td><td>${mx(gan)}</td></tr>`
     +`<tr class="tot"><td>Total partida</td><td>${mx(r.total)}</td></tr>`;
@@ -564,8 +620,14 @@ function renderCfg(){
 }
 
 /* ---------- Totales ---------- */
-function totalsOf(list,conIva){const sub=r2(list.reduce((a,i)=>a+i.total,0)),v=conIva?r2(sub*.16):0,tot=r2(sub+v),ant=r2(tot*.7);return {sub,iva:v,tot,ant,sal:r2(tot-ant)}}
-function totals(){return totalsOf(items,$('iva').checked)}
+// Descuento sobre el subtotal (antes de IVA): {t:'%'|'$', v:número}
+function totalsOf(list,conIva,d){
+  const sub=r2(list.reduce((a,i)=>a+i.total,0));
+  const v=d&&+d.v>0?+d.v:0, ds=v?r2(d.t==='$'?Math.min(v,sub):sub*Math.min(v,100)/100):0;
+  const base=r2(sub-ds), iva=conIva?r2(base*.16):0, tot=r2(base+iva), ant=r2(tot*.7);
+  return {sub,desc:ds,dl:ds?(d.t==='$'?'':` ${v}%`):'',iva,tot,ant,sal:r2(tot-ant)};
+}
+function totals(){return totalsOf(items,$('iva').checked,desc)}
 
 /* ---------- Datos: cotizaciones y pedidos ---------- */
 let cots=store.get('cotizaciones',[]), peds=store.get('pedidos',[]);
@@ -654,12 +716,16 @@ function cerrar(d){try{d.close()}catch(e){d.removeAttribute('open')}}
 
 /* ---------- Cotización en edición ---------- */
 const EMPTY='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="4"/><path d="M17 16h14M17 23h14M17 30h8"/></svg>';
+let editK=-1;
 function renderQuote(fresh){
   $('itemsWrap').innerHTML = items.length ? `<table class="items"><thead><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">P. unit.</th><th class="n">Importe</th><th></th></tr></thead><tbody>${
-    items.map((i,k)=>`<tr${fresh&&k===items.length-1?' class="new"':''}><td>${esc(i.desc)}<small>${esc(i.detail)}</small></td><td class="n">${i.q}</td><td class="n">${mx(i.total/i.q)}</td><td class="n">${mx(i.total)}</td><td><button class="rm" data-k="${k}" aria-label="Quitar ${esc(i.desc)}">×</button></td></tr>`).join('')
+    items.map((i,k)=>`<tr${fresh&&k===items.length-1?' class="new"':''}><td>${esc(i.desc)}<small>${esc(i.detail)}</small>${PUBLICO?'':editK===k
+      ?`<span class="adjed"><span class="dinp"><span>$</span><input type="number" inputmode="decimal" min="0" step="any" id="adjIn" value="${r2(i.total/i.q)}" aria-label="Precio por pieza de ${esc(i.desc)}"></span><button type="button" class="sm pri" data-ok="${k}">Aplicar</button><button type="button" class="sm" data-cx="${k}">Cancelar</button>${i.lista?`<button type="button" class="sm" data-rst="${k}">Volver a ${mx(i.lista/i.q)}</button>`:''}</span>`
+      :`<button type="button" class="adj${i.lista?' on':''}" data-adj="${k}">${i.lista?`Precio ajustado · lista ${mx(i.lista/i.q)}`:'Ajustar precio'}</button>`}</td><td class="n">${i.q}</td><td class="n">${mx(i.total/i.q)}</td><td class="n">${mx(i.total)}</td><td><button class="rm" data-k="${k}" aria-label="Quitar ${esc(i.desc)}">×</button></td></tr>`).join('')
   }</tbody></table>` : `<div class="empty">${EMPTY}<span>Aún no hay partidas. Configura un producto y pulsa “Agregar a la cotización”.</span></div>`;
   const t=totals();
   $('totals').innerHTML = `<div><span>Subtotal</span><span>${mx(t.sub)}</span></div>`
+    +(t.desc?`<div class="dsc"><span>Descuento${t.dl}</span><span>−${mx(t.desc)}</span></div>`:'')
     +($('iva').checked?`<div><span>IVA 16%</span><span>${mx(t.iva)}</span></div>`:'')
     +`<div class="g"><span>Total</span><span>${mx(t.tot)}</span></div>`
     +`<div class="a"><span>Anticipo 70%</span><span>${mx(t.ant)}</span></div>`
@@ -677,10 +743,10 @@ function renderQuote(fresh){
 }
 function save(){
   st={vig:+$('vig').value||15,setupXColor:$('setupXColor').checked,iva:$('iva').checked,folio:$('folio').value,
-      cli:{n:$('cName').value,co:$('cCo').value,tel:$('cTel').value},curId};
+      cli:{n:$('cName').value,co:$('cCo').value,tel:$('cTel').value},curId,desc};
   store.set('settings',st); store.set('items',items);
 }
-function borrador(){return {folio:$('folio').value.trim()||newFolio(),cliente:{n:$('cName').value.trim(),co:$('cCo').value.trim(),tel:$('cTel').value.trim()},items:items.map(i=>({...i})),iva:$('iva').checked,vig:+$('vig').value||15,mockups:mocks.slice()}}
+function borrador(){return {folio:$('folio').value.trim()||newFolio(),cliente:{n:$('cName').value.trim(),co:$('cCo').value.trim(),tel:$('cTel').value.trim()},items:items.map(i=>({...i})),iva:$('iva').checked,vig:+$('vig').value||15,mockups:mocks.slice(),desc:desc.v>0?{...desc}:null}}
 const normal=s=>String(s||'').trim().toLowerCase();
 // ¿La cotización en pantalla es otra distinta a la que se abrió/guardó? Entonces no se debe sobrescribir.
 function esOtra(rec,d){return !rec||!!pedDe(rec)||(normal(d.cliente.n)!==normal(rec.cliente.n))||(normal(d.cliente.co)!==normal(rec.cliente.co))}
@@ -702,10 +768,10 @@ function abrirCot(id){
   items=c.items.map(i=>({...i}));curId=c.id;
   $('folio').value=c.folio;$('cName').value=c.cliente.n||'';$('cCo').value=c.cliente.co||'';$('cTel').value=c.cliente.tel||'';
   $('iva').checked=!!c.iva;$('vig').value=c.vig||15;
-  setMocks(c.mockups||[]);
+  setMocks(c.mockups||[]); desc=c.desc?{...c.desc}:{t:'%',v:0}; renderDesc();
   save();renderQuote();location.hash='cotizar';scrollTo(0,0);toast(`Abriste ${c.folio}`);
 }
-function limpiar(){items=[];curId=null;setMocks([]);['cName','cCo','cTel'].forEach(i=>$(i).value='');$('folio').value=newFolio();save();renderQuote()}
+function limpiar(){items=[];curId=null;setMocks([]);desc={t:'%',v:0};renderDesc();['cName','cCo','cTel'].forEach(i=>$(i).value='');$('folio').value=newFolio();save();renderQuote()}
 
 document.querySelectorAll('.prods button').forEach(b=>b.addEventListener('click',()=>{qty[prod]=+$('qty').value||0;prod=b.dataset.p;$('qty').value=qty[prod];renderCfg()}));
 document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel[s.dataset.k]=b.dataset.v;renderCfg()}));
@@ -717,10 +783,35 @@ $('setupXColor').addEventListener('change',()=>{save();renderCfg()});
 ['vig','folio','cName','cCo','cTel'].forEach(id=>$(id).addEventListener('input',save));
 $('iva').addEventListener('change',()=>{save();renderQuote()});
 $('add').addEventListener('click',()=>{const r=calc();if(!r.ok)return;items.push({desc:r.desc,detail:r.detail,q:r.q,total:r.total});save();renderQuote(true);toast(`Agregado: ${r.q} × ${r.desc}`)});
-$('itemsWrap').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b)return;items.splice(+b.dataset.k,1);save();renderQuote();toast('Partida quitada')});
+$('itemsWrap').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.classList.contains('rm')){items.splice(+t.dataset.k,1);editK=-1;save();renderQuote();toast('Partida quitada');return}
+  if(t.dataset.adj!=null){editK=+t.dataset.adj;renderQuote();const i=$('adjIn');if(i){i.focus();i.select()}return}
+  if(t.dataset.cx!=null){editK=-1;renderQuote();return}
+  if(t.dataset.ok!=null)return aplicarPrecio(+t.dataset.ok);
+  if(t.dataset.rst!=null){const it=items[+t.dataset.rst];it.total=it.lista;delete it.lista;editK=-1;save();renderQuote();toast('Precio de lista restaurado')}
+});
+$('itemsWrap').addEventListener('keydown',e=>{if(e.target.id!=='adjIn')return;if(e.key==='Enter'){e.preventDefault();aplicarPrecio(editK)}if(e.key==='Escape'){editK=-1;renderQuote()}});
+function aplicarPrecio(k){
+  const it=items[k], u=r2(+$('adjIn').value);
+  if(!(u>0)){toast('Escribe un precio por pieza mayor a $0');return}
+  const lista=it.lista??it.total, nuevo=r2(u*it.q);
+  if(Math.abs(nuevo-lista)<0.005)delete it.lista; else it.lista=lista;
+  it.total=nuevo; editK=-1; save(); renderQuote(); toast(`Precio ajustado a ${mx(u)} por pieza`);
+}
 $('clear').addEventListener('click',()=>{limpiar();toast('Cotización nueva lista')});
 $('saveCot').addEventListener('click',()=>guardarCot());
 $('saveNew').addEventListener('click',()=>guardarCot(false,true));
+function renderDesc(){
+  document.querySelectorAll('#descBox [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===desc.t));
+  $('dSym').textContent=desc.t; $('dVal').max=desc.t==='%'?100:'';
+  if(document.activeElement!==$('dVal'))$('dVal').value=desc.v>0?desc.v:'';
+  document.querySelectorAll('#dPres [data-dp]').forEach(b=>b.setAttribute('aria-pressed',desc.t==='%'&&+b.dataset.dp===+desc.v&&+desc.v>0));
+}
+document.querySelectorAll('#descBox [data-t]').forEach(b=>b.addEventListener('click',()=>{desc={t:b.dataset.t,v:desc.v};if(desc.t==='%'&&desc.v>100)desc.v=100;renderDesc();save();renderQuote()}));
+$('dVal').addEventListener('input',()=>{let v=Math.max(0,+$('dVal').value||0);if(desc.t==='%')v=Math.min(100,v);desc={t:desc.t,v};renderDesc();save();renderQuote()});
+$('dPres').addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b)return;desc={t:'%',v:+b.dataset.dp};renderDesc();save();renderQuote();toast(desc.v?`Descuento de ${desc.v}% aplicado`:'Descuento quitado')});
+renderDesc();
 ['cName','cCo'].forEach(id=>$(id).addEventListener('input',()=>renderQuote()));
 $('copyBank').addEventListener('click',async()=>{
   const t=totals(), folio=$('folio').value;
@@ -779,7 +870,7 @@ function renderCots(){
   if(!cots.length){$('listCot').innerHTML=`<div class="empty">${EMPTY}<span>Aún no hay cotizaciones guardadas. En “Cotizar”, pulsa “Guardar cotización”.</span></div>`;return}
   if(!list.length){$('listCot').innerHTML=`<div class="empty"><span>Nada coincide con “${esc(q)}”.</span></div>`;return}
   $('listCot').innerHTML=`<table class="list"><thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th class="n">Total</th><th>Estado</th><th></th></tr></thead><tbody>${list.map(c=>{
-    const t=totalsOf(c.items,c.iva),p=pedDe(c);
+    const t=totalsOf(c.items,c.iva,c.desc),p=pedDe(c);
     return `<tr data-row="${esc(c.id)}"><td data-l="Folio"><b>${esc(c.folio)}</b></td><td data-l="Fecha">${fCorta(c.fecha)}</td>
       <td data-l="Cliente">${esc(c.cliente.n||'—')}<small>${esc(c.cliente.co||'')}</small></td>
       <td data-l="Total" class="n">${mx(t.tot)}<small>${c.items.length} partida${c.items.length>1?'s':''}${c.iva?' · con IVA':''}</small></td>
@@ -831,7 +922,7 @@ document.addEventListener('click',async e=>{
 /* ---------- Pedido y pagos ---------- */
 let ctx=null;
 function dialogoPago(modo,obj){
-  const total=modo==='pedido'?totalsOf(obj.items,obj.iva).tot:obj.total, pend=modo==='pedido'?total:saldo(obj);
+  const total=modo==='pedido'?totalsOf(obj.items,obj.iva,obj.desc).tot:obj.total, pend=modo==='pedido'?total:saldo(obj);
   ctx={modo,obj,pend};
   $('dlgT').textContent=modo==='pedido'?'Convertir en pedido':'Registrar pago';
   $('dlgSub').textContent=modo==='pedido'?`${obj.folio} · ${obj.cliente.n||'Sin nombre'} · Total ${mx(total)}`:`${obj.num} · ${obj.cliente.n||'Sin nombre'} · Saldo ${mx(pend)}`;
@@ -860,7 +951,7 @@ $('dlgForm').addEventListener('submit',e=>{
   if(ctx.modo==='pedido'){
     const c=ctx.obj, n=Math.max(0,...peds.map(p=>+String(p.num).replace(/\D/g,'')||0))+1;
     ped={id:uid(),num:'NV-'+String(n).padStart(4,'0'),fecha:hoyISO(),folio:c.folio,cotId:c.id,cliente:{...c.cliente},items:c.items.map(i=>({...i})),
-      iva:!!c.iva,total:totalsOf(c.items,c.iva).tot,pagos:monto>0?[pago]:[],entrega:$('pEntrega').value,notas:$('pNotas').value.trim(),estado:'produccion'};
+      iva:!!c.iva,desc:c.desc||null,total:totalsOf(c.items,c.iva,c.desc).tot,pagos:monto>0?[pago]:[],entrega:$('pEntrega').value,notas:$('pNotas').value.trim(),estado:'produccion'};
     peds.unshift(ped);c.pedido=ped.id;guardarCotRec(c);guardarPedRec(ped);
     toast(`Pedido ${ped.num} creado`);
   }else{ped=ctx.obj;ped.pagos=(ped.pagos||[]).concat(pago);guardarPedRec(ped);toast(`Pago de ${mx(monto)} registrado en ${ped.num}`)}
@@ -956,7 +1047,7 @@ function pdfTotales(k,t,conIva){
   const {doc,R}=k, x1=R-230, {ink,mut,teal,ye}=C;
   const row=(a,b,bold,size,color)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size||10);doc.setTextColor(...(color||(bold?ink:mut)));doc.text(a,x1,k.y);doc.text(b,R,k.y,{align:'right'});k.y+=size?24:16};
   if(k.y>k.H-300){doc.addPage();k.y=64}
-  row('Subtotal',mx(t.sub)); if(conIva) row('IVA 16%',mx(t.iva));
+  row('Subtotal',mx(t.sub)); if(t.desc) row(`Descuento${t.dl}`,'-'+mx(t.desc),true,0,teal); if(conIva) row('IVA 16%',mx(t.iva));
   doc.setFillColor(...ye); doc.roundedRect(x1-10,k.y-4,R-x1+20,34,6,6,'F'); k.y+=18;
   row(`Total${conIva?'':' (sin IVA)'}`,mx(t.tot),true,14,teal); k.y+=4;
   return row;
@@ -997,7 +1088,7 @@ function pdfMockups(k,list){
 function pdfCotizacion(d){
   const f=d.fecha?deISO(d.fecha):new Date(), vig=new Date(f); vig.setDate(vig.getDate()+(d.vig||15));
   const k=pdfBase('COTIZACIÓN',[`Folio: ${d.folio}`,`Fecha: ${fecha(f)}`,`Vigencia: ${fecha(vig)}`],d.cliente,d.items);
-  const {doc,L,R}=k, t=totalsOf(d.items,d.iva);
+  const {doc,L,R}=k, t=totalsOf(d.items,d.iva,d.desc);
   if(k.y>k.H-300){doc.addPage();k.y=64}
   pdfBanco(doc,L,k.y-8,R-230-28-L,`Referencia: ${d.folio}`);
   const row=pdfTotales(k,t,d.iva);
@@ -1016,7 +1107,7 @@ function pdfCotizacion(d){
 }
 function pdfNota(p){
   const k=pdfBase('NOTA DE VENTA',[`No.: ${p.num}`,`Fecha: ${fecha(deISO(p.fecha))}`,`Cotización: ${p.folio}`],p.cliente,p.items);
-  const {doc,L,R,H}=k, t=totalsOf(p.items,p.iva), pg=pagado(p), s=saldo(p), x1=R-230;
+  const {doc,L,R,H}=k, t=totalsOf(p.items,p.iva,p.desc), pg=pagado(p), s=saldo(p), x1=R-230;
   if(k.y>H-330){doc.addPage();k.y=64}
   // Columna izquierda: entrega, notas y leyenda (a un lado de los totales)
   const y0=k.y-8, bw=x1-28-L, tx=L+14, tw=bw-24;
