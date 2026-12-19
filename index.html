@@ -683,7 +683,7 @@ function pintarSesion(){
   $('modo').querySelector('b').textContent=nube()?`Nube · ${usuario.email}`:'Solo este navegador';
   $('authBtn').textContent='Cerrar sesión';
   $('authBtn').hidden=!nube();
-  const bloquear=!nube()&&(!!sb||EXIGIR);
+  const bloquear=false; /* login desactivado: se usa en este navegador */
   $('gate').hidden=!bloquear; document.body.classList.toggle('locked',bloquear);
   if(bloquear){$('lgOk').disabled=!sb;
     if(!sb){$('lgErr').textContent='No se pudo conectar con el servidor. Revisa tu internet y recarga la página.';$('lgErr').hidden=false}
@@ -695,7 +695,7 @@ async function iniciarNube(){
   try{
     if(!(window.supabase&&window.supabase.createClient))throw 0;
     sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
-    const {data}=await sb.auth.getSession(); usuario=data.session?data.session.user:null;
+    const {data}=await Promise.race([sb.auth.getSession(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),4000))]); usuario=data.session?data.session.user:null;
     sb.auth.onAuthStateChange((_e,s)=>{const antes=!!usuario;usuario=s?s.user:null;pintarSesion();if(usuario&&!antes)nubeCargar()});
   }catch(e){sb=null;usuario=null}
   pintarSesion(); if(nube())nubeCargar();
