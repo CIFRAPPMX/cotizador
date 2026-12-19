@@ -496,9 +496,15 @@ dialog::backdrop{background:rgba(4,30,32,.65)}
 </dialog>
 <div class="toast" id="toast" role="status"><i></i><span id="msg"></span></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script>
+/* Librerias externas: se cargan sin bloquear la pagina */
+window.__sbListo=new Promise(function(res){
+  function cargar(u){return new Promise(function(ok){var t=document.createElement('script');t.src=u;t.async=false;t.onload=t.onerror=function(){ok()};document.head.appendChild(t)})}
+  var sb=cargar('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js');
+  cargar('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(function(){return cargar('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')});
+  sb.then(res); setTimeout(res,4000);
+});
+</script>
 <script>
 {
 const P = {
@@ -1204,7 +1210,7 @@ $('pdf').addEventListener('click',()=>{if(items.length)descargarPdf(()=>pdfCotiz
 
 document.querySelectorAll('.brandLogo').forEach(i=>i.src=LOGO);
 $('qty').value=qty[prod];
-contar(); ruta(); renderCfg(); renderQuote(); iniciarNube();
+contar(); ruta(); renderCfg(); renderQuote(); window.__sbListo.then(iniciarNube);
 // Si se publica una versión nueva mientras la página está abierta, avisar para recargar
 const VER=document.documentElement.dataset.ver;
 async function revisarVersion(){
